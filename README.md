@@ -13,7 +13,7 @@ Déploiement automatisé d'un serveur DHCP (`isc-dhcp-server`) sous **Ubuntu Ser
 - `configs/` — Fichiers de configuration réseau et DHCP (`dhcpd.conf`, `isc-dhcp-server`, Netplan serveur & client).
 - `scripts/` — Scripts d'automatisation VirtualBox et `cloud-init` (`setup_lab.ps1`, `create_seed_isos.py`, `start_demo.ps1`, `capture_screenshots.py`).
 - `screenshots/` — Captures d'écran de validation (`DHCP-Server` & `DHCP-Client`).
-- `rapport/` — Rapport technique complet (`Rapport_G08_Virtualisation_DHCP.pdf` et source `.tex`).
+- `rapport/` — Rapport technique complet (`Rapport_G08_Virtualisation_DHCP.pdf`).
 
 ---
 

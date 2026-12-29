@@ -11,7 +11,8 @@ Resume_1_Page_G08.pdf
 rapport/Resume_1_Page_G08.*
 scripts/generate_pptx.py
 
-# Fichiers temporaires LaTeX
+# Fichiers sources et temporaires LaTeX
+rapport/*.tex
 rapport/*.aux
 rapport/*.log
 rapport/*.out
