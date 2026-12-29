@@ -3,6 +3,14 @@ images/*.vmdk
 images/*.vdi
 images/*.iso
 
+# Fichiers de presentation / preparation orale (locaux uniquement)
+*.pptx
+Guide_Complet_Soutenance_G08.md
+presentation_notes.md
+Resume_1_Page_G08.pdf
+rapport/Resume_1_Page_G08.*
+scripts/generate_pptx.py
+
 # Fichiers temporaires LaTeX
 rapport/*.aux
 rapport/*.log
