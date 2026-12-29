@@ -1,0 +1,16 @@
+# Images VM volumineuses et ISO generees
+images/*.vmdk
+images/*.vdi
+images/*.iso
+
+# Fichiers temporaires LaTeX
+rapport/*.aux
+rapport/*.log
+rapport/*.out
+rapport/*.toc
+
+# Python / OS
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

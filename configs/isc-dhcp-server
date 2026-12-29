@@ -1,0 +1,3 @@
+# Interface d'ecoute du serveur DHCP (reseau interne dhcp-net)
+INTERFACESv4="enp0s8"
+INTERFACESv6=""

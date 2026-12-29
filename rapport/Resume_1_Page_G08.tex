@@ -1,0 +1,127 @@
+\documentclass[10.5pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\geometry{top=1.3cm, bottom=1.3cm, left=1.6cm, right=1.6cm}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{parskip}
+\pagestyle{empty}
+
+\definecolor{emsigreen}{RGB}{0, 112, 60}
+\definecolor{darkblue}{RGB}{20, 52, 82}
+\definecolor{lightgray}{RGB}{246, 248, 250}
+\definecolor{softgreen}{RGB}{234, 246, 239}
+
+\setlength{\parskip}{4pt}
+\setlist[itemize]{nosep, leftmargin=1.2em}
+\setlist[enumerate]{nosep, leftmargin=1.4em}
+
+\begin{document}
+
+% Bandeau titre
+\noindent
+\colorbox{darkblue}{%
+    \begin{minipage}{\dimexpr\textwidth-2\fboxsep\relax}
+        \vspace{4pt}
+        \centering
+        {\small\color{green!30!white}\bfseries EMSI -- 4\textsuperscript{ème} Année IIR (Groupe 1) \quad|\quad Module : Virtualisation \& Cloud \quad|\quad Encadrant : Pr A. Ouardi}\\[3pt]
+        {\LARGE\bfseries\color{white} Projet G08 : Virtualisation d'un serveur DHCP}\\[3pt]
+        {\normalsize\color{white} Réalisé par : \textbf{BATICHA Akram} \& \textbf{AOUINA Mehdi} \quad--\quad Année 2026--2027}
+        \vspace{4pt}
+    \end{minipage}%
+}
+
+\vspace{6pt}
+
+% 1. Objectif en 2 lignes
+\noindent{\large\bfseries\color{emsigreen} 1. L'idée du projet (en simple)}\\
+Un serveur \textbf{DHCP} donne automatiquement une adresse IP aux ordinateurs qui se connectent à un réseau (sans rien configurer à la main). Dans ce projet, nous avons créé un \textbf{serveur DHCP virtuel} et un \textbf{client virtuel} sur un seul PC grâce à \textbf{Oracle VM VirtualBox} (hyperviseur de type 2), puis nous avons prouvé que le client reçoit bien son adresse IP automatiquement.
+
+\vspace{4pt}
+
+% 2. Schema tres simple
+\noindent{\large\bfseries\color{emsigreen} 2. Schéma de notre maquette}\\[-4pt]
+\begin{center}
+\begin{tikzpicture}[
+    >=Stealth,
+    vm/.style={rectangle, draw=darkblue, thick, rounded corners=4pt, minimum width=5.4cm, minimum height=1.45cm, align=center, fill=lightgray, font=\small},
+    sw/.style={rectangle, draw=emsigreen, very thick, rounded corners=4pt, minimum width=12.6cm, minimum height=0.72cm, align=center, fill=softgreen, font=\small}
+]
+    \node[vm] (srv) at (-3.5, 1.35) {
+        \textbf{\color{darkblue}VM 1 : DHCP-Server} {\footnotesize (Ubuntu 24.04)}\\
+        {\footnotesize IP fixe : \textbf{192.168.100.1/24} (\texttt{enp0s8})}\\
+        {\footnotesize Service : \texttt{isc-dhcp-server} (plage \texttt{.50} $\rightarrow$ \texttt{.100})}
+    };
+    \node[vm] (cli) at (3.5, 1.35) {
+        \textbf{\color{emsigreen}VM 2 : DHCP-Client} {\footnotesize (Ubuntu 24.04)}\\
+        {\footnotesize Mode : \textbf{DHCP automatique} (\texttt{enp0s3})}\\
+        {\footnotesize IP reçue : \textbf{192.168.100.50/24} (automatique)}
+    };
+    \node[sw] (sw) at (0, -0.15) {
+        \textbf{\color{emsigreen}Réseau interne isolé VirtualBox : \texttt{dhcp-net}} \quad{\footnotesize (Sous-réseau \texttt{192.168.100.0/24} -- Aucun autre serveur DHCP)}
+    };
+    \draw[very thick, darkblue, <->] (srv.south) -- (srv.south |- sw.north);
+    \draw[very thick, emsigreen, <->] (cli.south) -- (cli.south |- sw.north);
+\end{tikzpicture}
+\end{center}
+
+\vspace{-2pt}
+
+% 3. Ce qu'on a fait en 4 etapes simples
+\noindent{\large\bfseries\color{emsigreen} 3. Ce que nous avons fait (en 4 étapes simples)}
+
+\begin{enumerate}
+    \item \textbf{Création des 2 machines virtuelles sous VirtualBox :} deux VMs légères sous \textbf{Ubuntu Server 24.04 LTS} (1 Go de RAM, disque dynamique VDI de 10 Go) reliées au même \textbf{Réseau interne} (\texttt{dhcp-net}).\\
+    {\small\textit{Pourquoi un Réseau interne ?}} Pour isoler totalement nos 2 VMs : ainsi, ni le Wi-Fi ni VirtualBox ne peuvent interférer ; \textbf{seul notre serveur DHCP} distribue les adresses IP.
+    \item \textbf{Configuration du serveur (\texttt{DHCP-Server}) :}
+    \begin{itemize}
+        \item Attribution d'une \textbf{IP fixe} \texttt{192.168.100.1/24} sur l'interface \texttt{enp0s8} (via Netplan).
+        \item Installation du service \texttt{isc-dhcp-server} (en écoute uniquement sur \texttt{enp0s8}).
+        \item Définition de la plage d'adresses à distribuer dans \texttt{/etc/dhcp/dhcpd.conf} : de \textbf{\texttt{192.168.100.50}} à \textbf{\texttt{192.168.100.100}}, avec le masque \texttt{255.255.255.0}, la passerelle \texttt{192.168.100.1}, les DNS (\texttt{8.8.8.8}, \texttt{1.1.1.1}) et un bail de 600 secondes.
+        \item Sauvegarde de l'état fonctionnel grâce à un \textbf{snapshot VirtualBox} (\texttt{Config\_DHCP\_OK}).
+    \end{itemize}
+    \item \textbf{Configuration et démarrage du client (\texttt{DHCP-Client}) :} son unique carte réseau (\texttt{enp0s3}) est laissée en mode \textbf{DHCP automatique}. Au démarrage, l'échange \textbf{DORA} se lance tout seul :
+    \begin{itemize}
+        \item \textbf{D}iscover (le client cherche un serveur) $\rightarrow$ \textbf{O}ffer (le serveur propose \texttt{192.168.100.50}) $\rightarrow$ \textbf{R}equest (le client accepte) $\rightarrow$ \textbf{A}ck (le serveur valide le bail).
+    \end{itemize}
+    \item \textbf{Vérification du résultat :} nous avons vérifié que tout fonctionne des deux côtés (serveur et client).
+\end{enumerate}
+
+\vspace{4pt}
+
+% 4. Preuves / Resultats obtenus
+\noindent{\large\bfseries\color{emsigreen} 4. Résultats vérifiés}\\[-4pt]
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Machine} & \textbf{Commande exécutée} & \textbf{Résultat obtenu} \\
+\midrule
+\texttt{DHCP-Server} & \texttt{systemctl status isc-dhcp-server} & Service \textbf{active (running)} sur \texttt{enp0s8} \\
+\texttt{DHCP-Server} & \texttt{journalctl -u isc-dhcp-server} & Affiche les 4 étapes \textbf{DORA} complètes \\
+\texttt{DHCP-Server} & \texttt{cat /var/lib/dhcp/dhcpd.leases} & Bail actif \textbf{\texttt{192.168.100.50}} pour \texttt{dhcp-client} \\
+\texttt{DHCP-Client} & \texttt{ip address show enp0s3} & IP \textbf{\texttt{192.168.100.50/24}} (\texttt{dynamic}) reçue automatiquement \\
+\texttt{DHCP-Client} & \texttt{ping -c 4 192.168.100.1} & \textbf{4/4 paquets reçus (0 \% de perte)} -- connexion OK \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{4pt}
+
+% 5. Conclusion encadree
+\noindent
+\fcolorbox{emsigreen}{softgreen}{%
+    \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+        \vspace{3pt}
+        \textbf{\color{emsigreen}Conclusion :} Le serveur DHCP virtuel fonctionne de bout en bout. Grâce à la virtualisation, nous avons pu monter et tester une petite infrastructure réseau isolée sur un seul ordinateur, sans risque pour le réseau réel, et facilement reproductible grâce aux snapshots.
+        \vspace{3pt}
+    \end{minipage}%
+}
+
+\end{document}
